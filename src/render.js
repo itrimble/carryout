@@ -90,7 +90,7 @@ pre{background:var(--soft);padding:.875rem 1rem;border-radius:.625rem;overflow-x
 .scroll{overflow-x:auto;margin:0 0 1.25rem}table{border-collapse:collapse;font:.9375rem/1.45 system-ui,sans-serif}th,td{border-bottom:1px solid var(--line);padding:.5rem .875rem .5rem 0;text-align:left;vertical-align:top}th{border-bottom:2px solid var(--fg)}
 .cite{font:600 .6875rem system-ui,sans-serif;text-decoration:none;background:var(--soft);border-radius:.25rem;padding:.0625rem .3125rem;margin-left:.125rem}
 @page{size:portrait;margin:14mm 15mm}
-@media print{button{display:none}body{max-width:none;padding:0;font-size:11pt}pre{white-space:pre-wrap}.scroll{overflow:visible}h2,h3,h4,.n,.q,p.sources,.sources p{break-after:avoid}tr{break-inside:avoid}}
+@media print{button{display:none}body{max-width:none;padding:0;font-size:11pt}pre{white-space:pre-wrap}.scroll{overflow:visible}h2,h3,h4,.n,.q{break-after:avoid}.sources strong{display:block;break-after:avoid}tr{break-inside:avoid}}
 `;
 
 export function toHtml(thread, result, url) {
