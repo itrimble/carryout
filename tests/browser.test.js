@@ -73,7 +73,10 @@ test('saves a 130-question chat as Markdown, HTML and PDF', async () => {
   assert.equal(await print.locator('section table').count(), 130);
   await print.waitForFunction(() => window.printAsked);
   const pdf = join(dir, 'a.pdf');
-  await print.pdf({ path: pdf });
+  // Ask for landscape with no margins, as a browser can remember from an earlier print.
+  await print.pdf({ path: pdf, landscape: true, preferCSSPageSize: true });
+  const [, wide, tall] = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/.exec(readFileSync(pdf, 'latin1'));
+  assert.ok(Number(tall) > Number(wide), `expected portrait, got ${wide} x ${tall}`);
   if (process.env.KEEP_PDF) execFileSync('/bin/cp', [pdf, process.env.KEEP_PDF]);
   assert.ok(readFileSync(pdf).length > 50000);
   assert.deepEqual(site.outside, []);
@@ -173,6 +176,8 @@ test('takes a file dropped on the bag and shows what it holds', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extension.id}/convert.html`);
   const held = await page.evaluateHandle((text) => { const d = new DataTransfer(); d.items.add(new File([text], 'chat.md', { type: 'text/markdown' })); return d; }, OFFICIAL.replace('An answer without sources.', ''));
+  // With a type filter, the macOS picker in Comet greyed out valid .md files.
+  assert.equal(await page.locator('#file').getAttribute('accept'), null);
   const bag = page.locator('#bag');
   await bag.dispatchEvent('dragover', { dataTransfer: held });
   assert.match(await page.locator('#drop').getAttribute('class'), /over/);

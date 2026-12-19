@@ -38,7 +38,7 @@ try {
   await (await image).saveAs(`${out}/chat.png`);
   const [print] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'PDF', exact: true }).click()]);
   await print.waitForFunction(() => window.printAsked);
-  await print.pdf({ path: `${out}/chat.pdf`, format: 'A4', margin: { top: '14mm', bottom: '14mm', left: '15mm', right: '15mm' }, printBackground: false });
+  await print.pdf({ path: `${out}/chat.pdf`, preferCSSPageSize: true });
   const missing = await feed(demo.replace(/Change `loaves`[\s\S]*?```\n\n---/, '\n\n---'));
   await missing.locator('#side').screenshot({ path: `${out}/side-bad.png` });
 
