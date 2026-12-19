@@ -1,0 +1,18 @@
+{
+  "name": "carryout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "icons": "node scripts/icons.js",
+    "test": "node scripts/build.js && node --test tests/*.test.js",
+    "zip": "npm run build && rm -f carryout.zip && cd dist && zip -qrX ../carryout.zip ."
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "marked": "18.1.1",
+    "playwright-core": "1.66.0"
+  },
+  "version": "2.0.0",
+  "license": "MIT"
+}

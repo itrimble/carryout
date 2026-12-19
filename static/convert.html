@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carryout: your Perplexity chats, to go</title>
+<link rel="icon" href="icons/32.png"><link rel="preload" href="fonts/bagel-fat-one-400-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="convert.css"><script src="convert.js" defer></script></head>
+<body>
+<main>
+  <header><h1>Your chats, to&nbsp;go.</h1><p>Feed the bag a Perplexity chat. Take it home in the format you need.</p></header>
+  <label id="drop"><span id="bag"></span><span id="ask"><strong>Drop the .md file here</strong> or click to choose it</span><input id="file" type="file" accept=".md,.markdown,text/markdown"></label>
+  <div id="side">
+    <section id="steps"><h2>Get the file from Perplexity</h2>
+      <ol><li><span>Open your chat’s menu: the arrow beside the title, or <strong>⋯</strong> at the top right.</span></li><li><span>Choose <strong>Export as Markdown</strong>.</span></li><li><span>Drop that file in the bag.</span></li></ol>
+    </section>
+    <article id="ticket" hidden><h2 id="title"></h2><dl id="counts"></dl></article>
+    <p id="status" role="status"></p>
+    <section id="formats" aria-label="Formats" hidden></section>
+  </div>
+  <footer>The converting happens on this computer. Nothing is uploaded. Carryout is independent and not affiliated with Perplexity.</footer>
+</main>
+</body></html>

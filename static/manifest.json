@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Carryout: Export Perplexity Chats",
+  "short_name": "Carryout",
+  "version": "2.0.0",
+  "description": "Your Perplexity chats, to go. Save a whole chat as PDF, image, Markdown, HTML, text, CSV or JSON, with every answer counted.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.perplexity.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Carryout: export Perplexity chats",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.perplexity.ai/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
