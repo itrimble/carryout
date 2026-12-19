@@ -22,7 +22,7 @@
 
 Copying a long chat by hand, you find out what went missing later. Carryout checks each question for its answer and names the gaps. On perplexity.ai it also compares the total with Perplexity’s own count, when there is one.
 
-![Two receipts: one complete, one with the answer to question 5 missing](store/3-every-answer.png)
+![Two receipts: one complete, one with the answer to question 4 missing](store/3-every-answer.png)
 
 *The same chat twice, with one answer taken out of the second file. Captured 18 December 2026.*
 
