@@ -145,6 +145,25 @@ test('converts the file from Perplexity\'s own export into every format', async 
   assert.deepEqual(site.outside, []);
 });
 
+test('the Export button moves above a card in its corner, and back when the card closes', async () => {
+  const page = await open(`/search/${THREAD}`, [{ slug: THREAD, entries: entries(1) }]);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const pill = page.getByRole('button', { name: 'Export', exact: true });
+  const start = await pill.boundingBox();
+  // Perplexity's cookie and sign-in cards are fixed in the same corner.
+  await page.evaluate(() => {
+    const card = document.createElement('div');
+    card.id = 'card';
+    Object.assign(card.style, { position: 'fixed', right: '8px', bottom: '8px', width: '448px', height: '138px', background: '#ddd' });
+    document.body.append(card);
+  });
+  await page.waitForFunction((y) => document.querySelector('#carryout-for-perplexity').shadowRoot.querySelector('.toggle').getBoundingClientRect().y < y, start.y - 50);
+  const [moved, card] = [await pill.boundingBox(), await page.locator('#card').boundingBox()];
+  assert.ok(moved.y + moved.height <= card.y, `button ends at ${moved.y + moved.height}, card starts at ${card.y}`);
+  await page.locator('#card').evaluate((n) => n.remove());
+  await page.waitForFunction((y) => document.querySelector('#carryout-for-perplexity').shadowRoot.querySelector('.toggle').getBoundingClientRect().y === y, start.y);
+});
+
 test('keeps the format buttons in place after a chat with a long title is saved', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extension.id}/convert.html`);

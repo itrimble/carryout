@@ -4,15 +4,19 @@
 
 **Your Perplexity chats, to go.** A browser extension that saves a whole chat as PDF, image, HTML, Markdown, text, CSV or JSON, then checks that every question has its answer.
 
-![Carryout’s bag with a chat exported as a PDF and an image](store/1-to-go.png)
+![A Perplexity chat with Carryout’s export panel open over it](store/1-to-go.png)
 
-*A made-up sourdough chat, exported as a PDF and an image by Carryout 2.0.0. Captured 18 December 2026 and arranged for the store.*
+*Carryout 2.0.0 on a real Perplexity chat in Chrome, signed out, just after saving it. Captured 18 December 2026, cropped and arranged for the store.*
 
 ## Use it
 
 **In Chrome:** open a chat on perplexity.ai, press **Export** at the bottom right and pick a format. **All my chats** saves everything Perplexity lists for your account as Markdown and HTML in one ZIP.
 
 **In Comet:** Comet keeps extensions off Perplexity’s own pages. Choose **Export as Markdown** in the chat’s menu, click Carryout in the toolbar and drop the file in the bag.
+
+![Perplexity’s own export menu in Comet, beside Carryout’s format list](store/5-comet-too.png)
+
+*Left: Perplexity’s export menu in Comet. Right: the same chat after it was dropped in the bag, captured in Chrome. Both 18 December 2026.*
 
 ## It counts
 

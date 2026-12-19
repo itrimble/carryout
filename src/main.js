@@ -8,6 +8,7 @@ import { zip } from './zip.js';
 
 const PAUSE_MS = 400;
 const COUNT_PAGES = 5;
+const EDGE = 20;
 const CSS = `
 :host{color-scheme:light;--bag:#2f2bff;--bag-face:#ffd21f;--bag-tongue:#ff6a4d;--paper:#fff;--ink:#17134a;--ink-2:#55517d;--soft:#eeedff;--over:#dcdaff;--key:#2f2bff;--on-key:#fff;--key-over:#1a16c9;--mark-cut:#fff}
 @media (prefers-color-scheme:dark){:host{color-scheme:dark;--paper:#1d1950;--ink:#fff;--ink-2:#c9c5f2;--soft:#322d74;--over:#423c8f;--key:#ffd21f;--on-key:#17134a;--key-over:#ffe36b;--mark-cut:#17134a}}
@@ -48,12 +49,26 @@ function makeUi() {
   const word = el('span', '', 'Export');
   const toggle = el('button', 'toggle', drawBag(), word);
   toggle.setAttribute('aria-expanded', 'false');
-  root.append(el('div', 'wrap', box, toggle));
+  const wrap = el('div', 'wrap', box, toggle);
+  root.append(wrap);
   document.documentElement.append(host);
+  // Perplexity puts its cookie and sign-in cards in this corner. Sit above them, not on their buttons.
+  const settle = () => {
+    let bottom = EDGE;
+    if (box.hidden) {
+      for (const under of document.elementsFromPoint(innerWidth - 60, innerHeight - 40)) {
+        if (under === host || getComputedStyle(under).position !== 'fixed') continue;
+        const { top, width } = under.getBoundingClientRect();
+        if (width < innerWidth * 0.6 && top > 80) bottom = Math.max(bottom, innerHeight - top + 12);
+      }
+    }
+    wrap.style.bottom = `${bottom}px`;
+  };
+  setInterval(() => { if (!document.hidden) settle(); }, 500);
   const buttons = [];
   const ui = {
     cancelled: false,
-    open(show = true) { box.hidden = !show; toggle.setAttribute('aria-expanded', String(show)); word.textContent = show ? 'Close' : 'Export'; },
+    open(show = true) { box.hidden = !show; settle(); toggle.setAttribute('aria-expanded', String(show)); word.textContent = show ? 'Close' : 'Export'; },
     // mood: undefined while working, then 'good' or 'bad'.
     say(text, mood) {
       status.className = mood || '';

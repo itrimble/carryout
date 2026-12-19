@@ -52,4 +52,4 @@ Carryout is an independent project. It is not made by, endorsed by or affiliated
 
 ## Images
 
-Screenshots, in order: `1-to-go`, `2-seven-formats`, `3-every-answer`, `4-on-the-page`, `5-comet-too`. Small promo: `promo-small`. Marquee: `promo-marquee`. All come from `node store/capture.js && node store/shots.js`.
+Screenshots, in order: `1-to-go`, `2-seven-formats`, `3-every-answer`, `4-on-paper`, `5-comet-too`. Small promo: `promo-small`. Marquee: `promo-marquee`. The exports come from `node store/capture.js`, the layouts from `node store/shots.js`. The two pictures of Perplexity in `store/real` are hand captures of the live site from 18 December 2026, cropped to leave out the sidebar, bookmarks and profile picture.
