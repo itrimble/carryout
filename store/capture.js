@@ -1,12 +1,12 @@
-// Real captures for the store and README: the built extension in Chrome, fed the
-// made-up chat in demo-chat.md. Nothing here touches perplexity.ai.
+// Captures for the store and README: the built extension in Chrome, fed demo-chat.md,
+// a real chat exported from Perplexity in Comet on 18 December 2026. Nothing here
+// touches perplexity.ai. The two pictures of the live site are in store/real.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { parseExport } from '../src/parse.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = `${root}store/raw`;
@@ -39,24 +39,7 @@ try {
   const [print] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'PDF', exact: true }).click()]);
   await print.waitForFunction(() => window.printAsked);
   await print.pdf({ path: `${out}/chat.pdf`, preferCSSPageSize: true });
-  const missing = await feed(demo.replace(/Change `loaves`[\s\S]*?```\n\n---/, '\n\n---'));
+  const missing = await feed(demo.replace(/(# It came out flat[^\n]*\n)[\s\S]*$/, '$1'));
   await missing.locator('#side').screenshot({ path: `${out}/side-bad.png` });
-
-  // The panel, on a blank page that answers with the demo chat.
-  const { entries } = parseExport(demo);
-  await ctx.route('https://www.perplexity.ai/**', (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path.endsWith('/list_ask_threads')) return route.fulfill({ json: route.request().postDataJSON().offset ? [] : [{ uuid: 'demo', slug: 'demo', title: entries[0].question, query_count: entries.length }] });
-    if (path.startsWith('/rest/thread/')) return route.fulfill({ json: { entries: entries.map((e, i) => ({ uuid: `d${i}`, query_str: e.question, blocks: [{ intended_usage: 'ask_text_0_markdown', markdown_block: { answer: e.answer } }] })), has_next_page: false, next_cursor: null, thread_metadata: { title: entries[0].question } } });
-    return route.fulfill({ contentType: 'text/html', body: '<title>demo</title>' });
-  });
-  const chat = await ctx.newPage();
-  await chat.goto('https://www.perplexity.ai/search/demo');
-  await chat.getByRole('button', { name: 'Export', exact: true }).click();
-  await Promise.all([chat.waitForEvent('download'), chat.getByRole('button', { name: 'Markdown', exact: true }).click()]);
-  await chat.getByText('Complete: all').waitFor();
-  await chat.mouse.move(5, 5);
-  await chat.evaluate(() => { document.documentElement.style.background = 'transparent'; });
-  await chat.locator('#carryout-for-perplexity .box').screenshot({ path: `${out}/panel.png`, omitBackground: true, style: '.box{box-shadow:none!important}' });
 } finally { await ctx.close(); rmSync(dir, { recursive: true, force: true }); }
 execFileSync('pdftoppm', ['-r', '130', '-png', `${out}/chat.pdf`, `${out}/pdf`]);
