@@ -15,5 +15,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Every locked package has an integrity hash
+        run: node -e "const p=require('./package-lock.json').packages;const bad=Object.keys(p).filter(k=>k&&!p[k].integrity);if(bad.length){console.error(bad);process.exit(1)}"
       - run: npm ci
       - run: npm test

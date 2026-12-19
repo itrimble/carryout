@@ -1,0 +1,23 @@
+name: Bug
+description: Something is broken
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out private chat text. “Copy details” in the panel gives a report without any.
+  - type: textarea
+    id: happened
+    attributes: { label: What happened }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Exact steps, command or address, description: Include your browser and its version. }
+    validations: { required: true }
+  - type: input
+    id: date
+    attributes: { label: Date it happened }
+    validations: { required: true }

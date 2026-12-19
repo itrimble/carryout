@@ -170,3 +170,14 @@ test('dates a chat by the reader\'s own day, not the UTC day Perplexity sends', 
     assert.equal(fileStem({ ...thread, createdAt: 'soon' }), 'late-chat');
   } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
 });
+
+test('HTML from an answer never becomes live markup, even inside code, kbd or pre tags', () => {
+  const hostile = ['<code><img/src=x onerror=alert(1)></code>', '<kbd><svg/onload=alert(1)></kbd>', '<pre><b><iframe src=//x></pre>', 'text <code>\n\n<img src=x onerror=alert(1)>', '- <code><a href="javascript:alert(1)">x</a></code>', '| a |\n|---|\n| <code><img/src=x onerror=alert(1)> |'];
+  for (const answer of hostile) {
+    const thread = { title: 't', createdAt: '', entries: [{ question: 'q', answer, sources: [], model: '', createdAt: '' }] };
+    const html = toHtml(thread, check(thread, 0), '');
+    assert.doesNotMatch(html.slice(html.indexOf('class="q"')), /<(img|svg|iframe|script|a href="javascript)/i, answer);
+  }
+  const plain = { title: 't', createdAt: '', entries: [{ question: 'q', answer: 'Fish &amp; chips, AT&T, 1 < 2', sources: [], model: '', createdAt: '' }] };
+  assert.match(toHtml(plain, check(plain, 0), ''), /Fish &amp; chips, AT&amp;T, 1 &lt; 2/);
+});

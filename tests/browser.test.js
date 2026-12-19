@@ -155,6 +155,34 @@ test('keeps the format buttons in place after a chat with a long title is saved'
   assert.equal(await spot(), before);
 });
 
+test('a saved HTML file can print but cannot run anything else', async () => {
+  const page = await open(`/search/${THREAD}`, [{ slug: THREAD, entries: [entry(1, { blocks: [{ intended_usage: 'ask_text_0_markdown', markdown_block: { answer: 'Hi <code><img/src=x onerror=window.ran=1></code>' } }] })] }]);
+  const { file } = await click(page, 'HTML');
+  const saved = await context.newPage();
+  await saved.addInitScript(() => { window.print = () => { window.printAsked = true; }; });
+  await saved.goto(pathToFileURL(file).href);
+  assert.equal(await saved.locator('section img').count(), 0);
+  const blocked = saved.evaluate(() => new Promise((done) => { document.addEventListener('securitypolicyviolation', (e) => { if (e.effectiveDirective === 'script-src-attr') done(true); }); document.body.insertAdjacentHTML('beforeend', '<button id="bad" onclick="window.ran=1">x</button>'); document.getElementById('bad').click(); setTimeout(() => done(false), 2000); }));
+  assert.equal(await blocked, true);
+  assert.equal(await saved.evaluate(() => window.ran), undefined);
+  await saved.getByRole('button', { name: 'Save as PDF' }).click();
+  assert.equal(await saved.evaluate(() => window.printAsked), true);
+});
+
+test('takes a file dropped on the bag and shows what it holds', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extension.id}/convert.html`);
+  const held = await page.evaluateHandle((text) => { const d = new DataTransfer(); d.items.add(new File([text], 'chat.md', { type: 'text/markdown' })); return d; }, OFFICIAL.replace('An answer without sources.', ''));
+  const bag = page.locator('#bag');
+  await bag.dispatchEvent('dragover', { dataTransfer: held });
+  assert.match(await page.locator('#drop').getAttribute('class'), /over/);
+  await bag.dispatchEvent('drop', { dataTransfer: held });
+  await page.getByText('No answer text for question 2').waitFor();
+  assert.deepEqual(await page.locator('#counts div').evaluateAll((all) => all.map((d) => `${d.querySelector('dd').textContent} ${d.querySelector('dt').textContent}`)), ['3 questions', '2 answers', '4 sources']);
+  assert.match(await page.locator('#status').getAttribute('class'), /bad/);
+  assert.doesNotMatch(await page.locator('#drop').getAttribute('class') || '', /over/);
+});
+
 test('warns on screen and in the file when questions are missing', async () => {
   const page = await open(`/search/${THREAD}`, [{ slug: THREAD, entries: entries(4), count: 6 }]);
   const md = await click(page, 'Markdown');

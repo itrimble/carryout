@@ -61,6 +61,9 @@ function answerHtml(entry) {
     extensions: [cite],
     renderer: {
       html: (t) => esc(t.text),
+      // Marked passes text inside tags like <code> through as markup. Escape it
+      // here, keeping entities such as &amp; that are already written out.
+      text(t) { return t.tokens ? this.parser.parseInline(t.tokens) : esc(t.text).replace(/&amp;(#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi, '&$1;'); },
       link(t) {
         const text = this.parser.parseInline(t.tokens);
         return safeUrl(t.href) ? `<a href="${esc(t.href)}">${text}</a>` : text;
@@ -70,6 +73,10 @@ function answerHtml(entry) {
   });
   return md.parse(entry.answer).replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
 }
+
+// A saved file may run the print button and nothing else.
+const PRINT = 'window.print()';
+const POLICY = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; base-uri 'none'; form-action 'none'";
 
 const CSS = `
 :root{color-scheme:light dark;--bg:#fff;--fg:#1b1938;--dim:#5b5878;--line:#d8d6e6;--soft:#f3f2fb;--link:#2f2bff;--ask:#ffd21f;--on-ask:#17134a;--bad:#17134a;--on-bad:#fff}
@@ -92,11 +99,11 @@ ${e.answer ? answerHtml(e) : '<p class="bad">No answer text came through for thi
 ${e.sources.length ? `<div class="sources"><strong>Sources</strong><ol>${e.sources.map((s) => `<li>${safeUrl(s.url) ? `<a href="${esc(s.url)}">${esc(s.title)}</a>` : esc(s.title)}</li>`).join('')}</ol></div>` : ''}
 ${e.model ? `<p class="model">Model: ${esc(e.model)}</p>` : ''}</section>`).join('\n');
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(thread.title)}</title><style>${CSS}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(thread.title)}</title><style>${CSS}</style></head>
 <body><h1>${esc(thread.title)}</h1>
 <p class="meta">${day(thread.createdAt) ? `Started ${day(thread.createdAt)}. ` : ''}${link ? `<a href="${esc(link)}">Open on Perplexity</a>` : ''}</p>
 <p class="meta${result.status === 'incomplete' ? ' bad' : ''}">${esc(statusLine(result))}</p>
-<button type="button" onclick="window.print()">Save as PDF</button>
+<button type="button" onclick="${PRINT}">Save as PDF</button>
 <nav><ol>${thread.entries.map((e, i) => `<li><a href="#q${i + 1}">${esc(e.question.split('\n')[0].slice(0, 140) || `Question ${i + 1}`)}</a></li>`).join('')}</ol></nav>
 ${body}
 </body></html>
